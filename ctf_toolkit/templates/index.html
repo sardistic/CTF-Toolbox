@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CTF Toolkit - Command Center</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #0f172a;
+            --dark-light: #1e293b;
+            --dark-lighter: #334155;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --shadow: rgba(0, 0, 0, 0.5);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e1a;
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background:
+                radial-gradient(circle at 20% 50%, rgba(99, 102, 241, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(236, 72, 153, 0.03) 0%, transparent 50%);
+            animation: rotate 20s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+
+        /* Category Tabs */
+        .category-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: fadeIn 1s ease-out 0.3s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .category-tab {
+            padding: 12px 24px;
+            background: var(--dark-light);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        .category-tab:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .category-tab.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 5px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        /* Tools Grid */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+            perspective: 1000px;
+        }
+
+        .tool-card {
+            background: var(--dark-light);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: fadeInUp 0.6s ease-out both;
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+        }
+
+        /* Gradient overlay that appears on hover */
+        .tool-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg,
+                    rgba(99, 102, 241, 0.05),
+                    rgba(236, 72, 153, 0.05),
+                    rgba(16, 185, 129, 0.03));
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: 1;
+        }
+
+        /* Animated glow border effect */
+        .tool-card::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg,
+                    #6366f1, #8b5cf6, #ec4899, #10b981, #6366f1);
+            border-radius: 16px;
+            opacity: 0;
+            z-index: 0;
+            transition: opacity 0.4s ease;
+            background-size: 400% 400%;
+            animation: gradientFlow 3s ease infinite;
+            filter: blur(10px);
+        }
+
+        @keyframes gradientFlow {
+
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .tool-card:hover::before {
+            opacity: 1;
+        }
+
+        .tool-card:hover::after {
+            opacity: 0.4;
+        }
+
+        /* Shimmer effect */
+        .tool-card .shimmer {
+            position: absolute;
+            top: -100%;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg,
+                    transparent,
+                    rgba(255, 255, 255, 0.05),
+                    transparent);
+            transform: rotate(45deg);
+            transition: all 0.5s ease;
+            z-index: 2;
+        }
+
+        .tool-card:hover .shimmer {
+            top: 100%;
+            left: 100%;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 3D tilt and lift on hover */
+        .tool-card:hover {
+            border-color: transparent;
+            transform: translateY(-10px) scale(1.03) rotateX(5deg);
+            box-shadow:
+                0 20px 40px rgba(99, 102, 241, 0.2),
+                0 0 40px rgba(99, 102, 241, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            z-index: 10;
+        }
+
+        /* Pulse animation on hover */
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        /* Floating particles effect */
+        .tool-card .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--primary-light);
+            border-radius: 50%;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .tool-card:hover .particle {
+            animation: floatParticle 2s ease-in-out infinite;
+            opacity: 0.4;
+        }
+
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(0) translateX(0);
+                opacity: 0;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+
+            100% {
+                transform: translateY(-100px) translateX(20px);
+                opacity: 0;
+            }
+        }
+
+        .tool-card h3 {
+            color: var(--primary-light);
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+            position: relative;
+            z-index: 15;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .tool-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            position: relative;
+            z-index: 15;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        .category-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: rgba(99, 102, 241, 0.3);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: var(--primary-light);
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            position: relative;
+            z-index: 15;
+            backdrop-filter: blur(5px);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: var(--dark);
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.4s ease;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .modal-header h2 {
+            color: var(--primary-light);
+            font-size: 2rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+        }
+
+        .close-btn:hover {
+            color: var(--danger);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px;
+            background: var(--dark-light);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            cursor: pointer;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Output Section */
+        .output-section {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .output-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .output-header h3 {
+            color: var(--success);
+            font-size: 1.2rem;
+        }
+
+        .copy-btn {
+            padding: 8px 16px;
+            background: var(--dark-lighter);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .output-box {
+            background: var(--dark-lighter);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 400px;
+            overflow-y: auto;
+            color: var(--success);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid var(--border);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 2px solid var(--danger);
+            color: var(--danger);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .tools-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>🛡️ CTF Toolkit</h1>
+            <p class="subtitle">Web Command Center for Penetration Testing</p>
+        </header>
+
+        <div class="category-tabs">
+            <div class="category-tab active" data-category="all">All Tools</div>
+            <div class="category-tab" data-category="discovery">Discovery</div>
+            <div class="category-tab" data-category="enumeration">Enumeration</div>
+            <div class="category-tab" data-category="crypto">Crypto</div>
+            <div class="category-tab" data-category="exploitation">Exploitation</div>
+            <div class="category-tab" data-category="vuln_assessment">Vuln Assessment</div>
+        </div>
+
+        <div class="tools-grid" id="toolsGrid"></div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="toolModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle"></h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <p id="modalDescription" style="color: var(--text-muted); margin-bottom: 30px;"></p>
+
+            <form id="toolForm">
+                <div id="formFields"></div>
+                <button type="submit" class="btn">Execute</button>
+            </form>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Executing command...</p>
+            </div>
+
+            <div class="output-section" id="outputSection">
+                <div class="output-header">
+                    <h3>Output</h3>
+                    <button class="copy-btn" onclick="copyOutput()">Copy</button>
+                </div>
+                <pre class="output-box" id="output"></pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const tools = {{ tools | tojson }};
+        let currentTool = null;
+        let currentCategory = 'all';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTools();
+            setupCategoryTabs();
+        });
+
+        function renderTools() {
+            const grid = document.getElementById('toolsGrid');
+            grid.innerHTML = '';
+
+            let delay = 0;
+            Object.entries(tools).forEach(([id, tool]) => {
+                if (currentCategory !== 'all' && tool.category !== currentCategory) {
+                    return;
+                }
+
+                const card = document.createElement('div');
+                card.className = 'tool-card';
+                card.style.animationDelay = `${delay}s`;
+                card.innerHTML = `
+                    <div class="shimmer"></div>
+                    <div class="particle" style="left: 20%; top: 50%; animation-delay: 0s;"></div>
+                    <div class="particle" style="left: 35%; top: 70%; animation-delay: 0.2s;"></div>
+                    <div class="particle" style="left: 50%; top: 50%; animation-delay: 0.4s;"></div>
+                    <div class="particle" style="left: 65%; top: 70%; animation-delay: 0.6s;"></div>
+                    <div class="particle" style="left: 80%; top: 50%; animation-delay: 0.8s;"></div>
+                    <div style="position: relative; z-index: 10;">
+                        <h3>${tool.name}</h3>
+                        <p>${tool.description}</p>
+                        <span class="category-badge">${tool.category.replace('_', ' ')}</span>
+                    </div>
+                `;
+                card.onclick = () => openTool(id, tool);
+                grid.appendChild(card);
+                delay += 0.05;
+            });
+        }
+
+        function setupCategoryTabs() {
+            document.querySelectorAll('.category-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    currentCategory = tab.dataset.category;
+                    renderTools();
+                });
+            });
+        }
+
+        function openTool(id, tool) {
+            currentTool = id;
+            document.getElementById('modalTitle').textContent = tool.name;
+            document.getElementById('modalDescription').textContent = tool.description;
+
+            // Build form
+            const formFields = document.getElementById('formFields');
+            formFields.innerHTML = '';
+
+            tool.params.forEach(param => {
+                const group = document.createElement('div');
+                group.className = 'form-group';
+
+                if (param.type === 'checkbox') {
+                    group.innerHTML = `
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="${param.name}" name="${param.name}">
+                            <label for="${param.name}">${param.label || param.name}</label>
+                        </div>
+                    `;
+                } else if (param.type === 'select') {
+                    const options = param.options.map(opt =>
+                        `<option value="${opt}">${opt}</option>`
+                    ).join('');
+                    group.innerHTML = `
+                        <label for="${param.name}">${param.name.charAt(0).toUpperCase() + param.name.slice(1)}</label>
+                        <select id="${param.name}" name="${param.name}" ${param.required ? 'required' : ''}>
+                            <option value="">Select ${param.name}</option>
+                            ${options}
+                        </select>
+                    `;
+                } else if (param.type === 'textarea') {
+                    group.innerHTML = `
+                        <label for="${param.name}">${param.name.charAt(0).toUpperCase() + param.name.slice(1)}</label>
+                        <textarea id="${param.name}" name="${param.name}" placeholder="${param.placeholder}" ${param.required ? 'required' : ''}></textarea>
+                    `;
+                } else {
+                    group.innerHTML = `
+                        <label for="${param.name}">${param.name.charAt(0).toUpperCase() + param.name.slice(1)}</label>
+                        <input type="${param.type}" id="${param.name}" name="${param.name}" 
+                               placeholder="${param.placeholder}" ${param.required ? 'required' : ''}>
+                    `;
+                }
+
+                formFields.appendChild(group);
+            });
+
+            // Reset output
+            document.getElementById('outputSection').classList.remove('active');
+            document.getElementById('loading').classList.remove('active');
+
+            // Show modal
+            document.getElementById('toolModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('toolModal').classList.remove('active');
+            document.getElementById('toolForm').reset();
+        }
+
+        // Form submission
+        document.getElementById('toolForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+            const params = {};
+
+            for (let [key, value] of formData.entries()) {
+                params[key] = value;
+            }
+
+            // Handle checkboxes
+            tools[currentTool].params.forEach(param => {
+                if (param.type === 'checkbox') {
+                    params[param.name] = document.getElementById(param.name).checked;
+                }
+            });
+
+            // Show loading
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('outputSection').classList.remove('active');
+
+            try {
+                const response = await fetch('/execute', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        tool_id: currentTool,
+                        params: params
+                    })
+                });
+
+                const result = await response.json();
+
+                // Hide loading
+                document.getElementById('loading').classList.remove('active');
+
+                // Show output
+                const outputBox = document.getElementById('output');
+                const outputSection = document.getElementById('outputSection');
+
+                if (result.success) {
+                    outputBox.textContent = result.output;
+                    outputBox.classList.remove('error');
+                } else {
+                    outputBox.textContent = `Error: ${result.error}`;
+                    outputBox.classList.add('error');
+                }
+
+                outputSection.classList.add('active');
+
+            } catch (error) {
+                document.getElementById('loading').classList.remove('active');
+                const outputBox = document.getElementById('output');
+                outputBox.textContent = `Request failed: ${error.message}`;
+                outputBox.classList.add('error');
+                document.getElementById('outputSection').classList.add('active');
+            }
+        });
+
+        function copyOutput() {
+            const output = document.getElementById('output').textContent;
+            navigator.clipboard.writeText(output).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = 'Copied!';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 2000);
+            });
+        }
+
+        // Close modal on escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // Close modal on background click
+        document.getElementById('toolModal').addEventListener('click', (e) => {
+            if (e.target.id === 'toolModal') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+
+</html>
