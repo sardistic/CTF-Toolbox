@@ -7,9 +7,9 @@ This repository contains a Python-based penetration testing suite and several bi
 ### Modules Included
 - Network Discovery: Multi-threaded host discovery and port scanning.
 - Web Reconnaissance: Header analysis, CMS fingerprinting, and directory brute-forcing.
-- Vulnerability Assessment: Scanners for XSS, SQLi, LFI, and WordPress-specific vulnerabilities.
+- Vulnerability Assessment: Scanners for X̶SS, S̶QLi, L̶FI, and WordPress-specific vulnerabilities.
 - Cryptography: JWT analyzer, hash identifier, and multi-format decoder.
-- Exploitation: Reverse shell generators, payload encoders, and SSH tunnel builders.
+- Exploitation: R̶everse s̶hell generators, payload encoders, and SSH tunnel builders.
 - Command and Control: A lightweight C2 framework with agent and server components.
 
 ## Installation
@@ -34,7 +34,7 @@ python xss_scanner.py "http://example.com/search?q=test"
 ```
 
 ## Binary Exploitation
-The root directory contains exploit scripts and templates for memory corruption challenges, including ret2csu and ROP chain examples.
+The root directory contains exploit scripts and templates for m̶emory c̶orruption challenges, including r̶et2csu and ROP chain examples.
 
 ## Legal Disclaimer
 T̸his tool s̸uite is for a̸uthorized use o̸nly. Unauthorized access to computer systems is illegal. Always obtain written permission before testing any target. The authors are not responsible for misuse or damage caused by these tools.
